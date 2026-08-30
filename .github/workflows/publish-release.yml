@@ -1,0 +1,29 @@
+name: Publish open-source materials
+
+on:
+  push:
+    tags:
+      - "smb-network-share-r*"
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          revision="$GITHUB_REF_NAME"
+          directory="releases/$revision"
+          package=$(find "$directory" -maxdepth 1 -type f -name '*.zip' -print -quit)
+          test -n "$package"
+          gh release create "$revision" "$package" \
+            --verify-tag \
+            --title "Fotoo open-source materials — $revision" \
+            --notes-file "$directory/RELEASE_NOTES.md"
